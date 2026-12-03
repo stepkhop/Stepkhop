@@ -1,218 +1,112 @@
-# Степан Харитонов
+# Stepan Kharitonov
 
-## ML Engineer | Deep Learning | Scientific Computing | Data Science 
+**Machine Learning Engineer · NLP, information retrieval and scientific computing**
 
-Занимаюсь разработкой ML/AI-систем на стыке deep learning и научных вычислений: от оптимизации нейросетей в условиях жёстких вычислительных ограничений до построения фреймворков для оценки качества RAG-пайплайнов
+I build search systems for internal documents and evaluate where retrieval and generation fail. I also write C++ solvers for pulmonary biomechanics. I study Mathematical Modeling at Perm National Research Polytechnic University and expect to graduate in 2029.
 
----
+[GitHub](https://github.com/stepkhop) · [Telegram](https://t.me/kra23z) · [Email](mailto:stepan2007p@mail.ru)
 
-## SMILES-2026: Zero-Order Optimization of ResNet18 under Compute Constraints 
+## Experience
 
-**Задача.** Обучение глубокой нейросети (ResNet18) в условиях, когда аналитические градиенты недоступны, а вычислительный бюджет жёстко ограничен (≤ 256 forward passes)
+### ZaAI | LLM/RAG Engineer
 
-**Подход.**
-- **Zero-Order Optimization (SPSA)** - градиент аппроксимируется через симметричные возмущения параметров без backpropagation:
+*August 2026 to present*
 
-$$
-g(\theta) \approx \frac{\mathcal{L}(\theta + \epsilon) - \mathcal{L}(\theta - \epsilon)}{2\epsilon}
-$$
+I develop ZaAI-know, an internal Telegram assistant that answers staff questions using company documents.
 
-- **Гибридная схема оптимизации** - SPSA для исследования пространства параметров в связке с Adam для стабилизации обновлений
-- **Стратегия обучения** - curriculum learning, поэтапная разморозка слоёв (staged unfreezing), стабилизация в low-compute режиме
+- Fine-tuned **Gemma 4 12B** to classify presentation slides by type. Built a PPTX parser that extracts text, tables and charts for the knowledge base.
+- Combined keyword search with **BGE-M3** vector retrieval in **Qdrant**. The language model runs locally through Ollama, selects relevant passages and answers with citations.
+- Implemented document-level access filters and verified generated quotations against source passages. Added a model-based check that scores answers from 1 to 10 and flags potential hallucinations.
+- Integrated **faster-whisper** to transcribe audio recordings.
 
-**Результат.** Accuracy выросла с 4.12% до 21.47% при сохранении жёсткого ограничения на число forward-pass операций и стабильной сходимости
+### Federal Research Center, Rospotrebnadzor | Research Software Developer
 
-**Стек:** Python, PyTorch, NumPy
+*September 2025 to present*
 
-🔗 Репозиторий: [Solving-the-problem-on-SMILE](https://github.com/stepkhop/Solving-the-problem-on-SMILE)
+I built a **C++ finite-element and finite-volume solver** to estimate where inhaled dust settles over a breathing cycle. The model couples deformation of lung tissue with airflow through its pores. I used finite elements for tissue mechanics, solved the implicit pressure system with BiCGSTAB and calculated airflow across cell faces using Darcy’s law.
 
----
+I implemented finite-volume dust transport on a mesh of **36,994 tetrahedra** and calculated deposition rates for **20 airway generations**. In the simulation, 1 µm particles settled an average of **20.4 mm** from the nearest bronchial inlet, compared with **7.7 mm** for 10 µm particles. I co-authored a paper on the ventilation model presented in Perm in May 2026. [Conference paper, p. 247](https://fcrisk.ru/sites/default/files/upload/conference/3159/fcrisk_conf_2026-05_materials-1.pdf#page=247)
 
-## RAGNAROK 
+<details>
+<summary>Solver implementation</summary>
 
-Модульный, независимый от LLM фреймворк для комплексной оценки RAG-пайплайнов (Retrieval-Augmented Generation), разработанный в рамках проекта **SMILES-2026**.
+- The tetrahedral mesh has 7,572 nodes. Diaphragm motion drives a four-second breathing cycle, with atmospheric pressure prescribed at 18 segmental bronchial inlets.
+- Runtime options select the permeability law and enable anatomical segmentation. With segmentation enabled, the model blocks airflow across segment boundaries.
+- I fixed two issues affecting the simulated airflow. One produced spurious pressure drops at segment boundaries. The other prevented two segments from receiving air because the source indices used inconsistent numbering.
+- The solver exports spatial fields to VTU for ParaView and per-segment time series to CSV. I use Eigen, VTK and OpenMP in the solver and Python to analyse the output.
 
-**Что делает фреймворк:**
-- Оценивает retrieval, генерацию и бизнес-эффект RAG-пайплайна и сводит результат к единому **Business Score (0–100)**.
-- Автоматически диагностирует, **на каком этапе** пайплайна и **по какой причине** возникает проблема (чанкинг, эмбеддинги, реранкинг, генерация, бизнес-ограничения).
-- Не требует обращения к LLM для базовых метрик — работает на локальных embedding/NLI-моделях; LLM-судья доступен как опциональное дополнение.
+</details>
 
-**Ключевые возможности:**
-- 5-этапная диагностика retrieval-пайплайна с автоматическим определением узкого места (bottleneck): доступность данных → качество чанкинга → качество эмбеддингов → качество ретрива (Hit Rate@k, Precision@k, Recall@k, NDCG@k, MRR@k) → эффект реранкинга.
-- Метрики генерации: faithfulness (NLI-энтейлмент, детект галлюцинаций), Semantic Footprint Coverage (детект пропусков), Information Density Score (детект избыточности).
-- Бизнес-метрики: стоимость (токены / GPU-часы), латентность, доверие (trust), эффективность покрытия контекста, композитный Business Score с настраиваемыми весами.
-- Готовые пресеты конфигурации (safety-first, speed-first, cost-saving, medical, customer support, research и др.), выбор по названию, свободному тексту или числовым приоритетам.
-- Структурированные отчёты (Markdown/HTML/dict) без обращения к LLM, либо LLM-нарратив как опция.
-- Покрытие тестами (pytest), YAML-конфигурация, синтетический набор из 30 размеченных тест-кейсов для проверки классификатора ошибок.
+### Skolkovo | Python Developer Intern, AI Pulse
 
-**Стек:** Python
+*June to September 2026*
 
-🔗 Репозиторий: [RAGNAROK](https://github.com/aameliig/RAGNAROK)
+I wrote Python adapters for a monitoring system covering five indicators of AI research and education in Russia. Each adapter returns the value, source and collection method for a given year. The shared SQLite schema keeps API results, figures extracted from reports and manual entries traceable through the CSV, PDF and DOCX exports.
 
-**Публикация:** [OpenReview](https://openreview.net/forum?id=L2qddwHELk)
+I fixed pagination in the **AAAI, DBLP and OpenReview** collectors so they could retrieve records beyond the **1,000-result cutoff**. I also added publication deduplication across sources. A collection run took about **30 seconds**. [AI Pulse repository](https://github.com/stepkhop/skolkovo-pulsAI)
 
----
- 
-## FEVM Solver - Математическое моделирование процесса дыхания в легких человека
+## Projects
 
-C++ FEM/FVM-солвер, моделирующий механику дыхания лёгкого как **двухфазную пористую среду** - упругий скелет ткани, насыщенный газом (воздухом). Связанная задача: гиперупругая механика скелета в конечных деформациях + фильтрация газа по закону Дарси
- 
-**Модель:**
-- Сетка: 7 572 узла, 36 994 тетраэдральных конечных элемента
-- Один дыхательный цикл - 4 с (вдох 0→2 с, выдох 2→4 с), шаг по времени 0.002 с (2000 шагов)
-- Скелет ткани - гиперупругая формулировка через главные вытяжки (собственные значения тензора деформаций), с начальным напряжённым состоянием в равновесии с атмосферным давлением
-- Газовая фаза - фильтрация по закону Дарси через грани конечных элементов
-- Единственный "двигатель" дыхательного цикла - кинематическое граничное условие на диафрагме; входы бронхов граничат с атмосферным давлением (условие "открытого конца трубки")
-**Что реализовано:**
-- Факториальный план 2×2: два закона проницаемости (постоянная k = k₀ vs растущая при расширении альвеол k ~ (v/v₀)², упрощённый аналог уравнения Козени-Кармана) × сегментация лёгкого на 18 анатомических бронхолёгочных сегментов (10 правое лёгкое, 8 левое), в которых поток газа между разными сегментами блокируется
-- Рефакторинг: 4 изначально жёстко зашитых сборки солвера (v01–v04, теперь в архиве) объединены в один бинарник с рантайм-флагами (`--kozeny`, `--segmentation`)
-- Сценарии без пересборки - входы бронхов и граничные условия задаются текстовыми файлами (`inlets.txt`, `conditions.txt`), включая произвольные поля по зонам (например, локальное изменение проницаемости в зоне)
-- Найдены и исправлены два содержательных бага: разрыв face-соседства на границах сегментов (артефактное падение давления до -7000 Па, исправлено flood-fill переназначением) и рассинхронизация индексации источников газа (0-based/1-based), из-за которой два сегмента не получали газа
-- Выходные данные - временные ряды концентрации газа, плотности и давления по каждому источнику/сегменту, экспортируемые в VTU (для визуализации) и CSV (для последующего анализа и построения графиков)
-**Стек:** C++, Eigen, VTK, Python
- 
-**Публикация:** результаты представлены на XVIII Всероссийской научно-практической конференции молодых учёных и специалистов Роспотребнадзора «Современные проблемы эпидемиологии, микробиологии и гигиены» (Пермь, 13–14 мая 2026 г.) - [материалы конференции](https://fcrisk.ru/sites/default/files/upload/conference/3159/fcrisk_conf_2026-05_materials-1.pdf)
- 
-**Патент:** подготовка заявки на патент по результатам работы - 2025-2026 г
+### RAGNAROK
 
-🔗 Репозиторий: пока не доступен
+*SMILES, 2026 · RAG evaluation*
 
----
+I built diagnostics to trace retrieval failures across five stages, from document availability and chunking through embedding quality, retrieval and reranking. I implemented **Hit Rate@k, Precision@k, Recall@k, NDCG@k and MRR@k**. On the QASPER development split, adding a cross-encoder reranker to E5 vector search improved **MRR from 0.457 to 0.494** and **Recall@5 from 0.576 to 0.618**.
 
-## Моделирование процессов парафиноотложения (заказ ООО «Лукойл-Сибирь»)
+For generation, I implemented three metrics. **Faithfulness** checks whether the retrieved evidence supports each answer claim using natural language inference (NLI). **Semantic Footprint Coverage** measures which clusters of context claims the answer covers. **Information Density Score** measures claim novelty per token and penalizes repetition. A configurable **Business Score** combines evaluation signals on a scale from 0 to 100.
 
-Прогнозирование парафиноотложения при добыче нефти - парафин оседает на стенках скважин, оборудовании и трубопроводах, снижая производительность скважины и увеличивая затраты на обслуживание и ремонт
+- My rule-based classifier identified the expected fault in **26 of 30** synthetic scenarios.
+- Evaluating **1,000 queries** took about **15 minutes** with the framework’s local metrics, compared with about **two hours** with an LLM judge.
+- In a separate experiment, I compared E5 cosine similarity with bidirectional NLI. NLI made **two ranking errors in 626 synthetic pairs** of correct and altered answers.
 
-**Что было сделано:**
-- Полиномиальная аппроксимация экспериментальных данных с автоматическим подбором коэффициентов и оценкой качества по R² - лучший результат показал полином 4-й степени
-- Обучение и сравнение моделей машинного обучения (scikit-learn) на train/test-выборках; предсказания модели практически совпали с экспериментальными данными
-- Отдельно проработана модель, требующая предварительной регуляризации данных перед обучением
+[Repository](https://github.com/aameliig/RAGNAROK) · [Paper on OpenReview](https://openreview.net/forum?id=L2qddwHELk)
 
-**Стек:** Python, Pandas, Scikit-learn, Time Series Analysis, Feature Engineering
+### CHIRON
 
-**Результат:** результаты представлены на научных конференциях «Новый взгляд на мир» и «Химия. Экология. Урбанистика» — дипломы I степени
+*Sirius University, November 2026 · OCR for handwritten medical records*
 
-🔗 Репозиторий: [Modeling-of-paraffin-deposition-processes](https://github.com/stepkhop/Modeling-of-paraffin-deposition-processes)
+I developed an interface for comparing each line of OCR output with the original scan. I introduced **semCER** into the evaluation. To compute it, I apply the same text normalization to the prediction and reference, then recompute the character error rate.
 
----
+I evaluated post-correction with general and medical dictionaries and morphological analysis on the same **500 handwritten lines**.
 
-## Трекинг створки аортального клапана
+| Metric | Raw OCR | After correction |
+| --- | ---: | ---: |
+| Word error rate | 27.35% | **25.00%** |
+| semCER | 5.31% | **5.22%** |
+| Exact line matches | 349/500 | **358/500** |
+| Total processing time | 4.565 s | 4.573 s |
 
-Проект по анализу эхокардиографических данных: обработка медицинских изображений и трекинг движения анатомических структур (створки аортального клапана) на видео.
+### Zeroth-order fine-tuning of ResNet18
 
-**Что сделано:**
-- Обработка медицинских изображений и извлечение признаков из эхокардиографических данных
-- Анализ временных рядов для оценки движения анатомической структуры
-- Алгоритмы трекинга объекта на последовательности медицинских изображений
+*SMILES, 2026 · PyTorch*
 
-**Стек:** Python, Computer Vision, Image Processing, Time Series Analysis
+I fine-tuned an ImageNet-pretrained ResNet18 on CIFAR-100 with a budget of **256 training forward passes**. At each step, I estimated the gradient using two loss evaluations at opposite random perturbations (SPSA), then updated the weights with Adam. I trained the replacement classifier head first and unfroze selected layers in the final residual block.
 
-**Результат:** Решение вышло в финал конкурса технических проектов Центрального университета (2025)
+The original ImageNet head scored **4.12%** top-1 accuracy in the project evaluation. The replacement head scored **3.18% before fine-tuning** and **21.47% after 128 optimization steps**. [Code and evaluation](https://github.com/stepkhop/Solving-the-problem-on-SMILE)
 
----
+### Modeling paraffin deposition in oil wells
 
-# VR-тренажёр установки ЭЛОУ (Лукойл-Пермнефтеоргсинтез)
+*LUKOIL-Siberia, 2024 to 2025 · scikit-learn*
 
-Командный проект: VR-тренажёр электрообессоливающей установки (ЭЛОУ) на базе Unity и UniSim Design, разработанный для «Лукойл-Пермнефтеоргсинтез».
+I compared polynomial degrees 1 through 10 on experimental paraffin deposition data and selected a **fourth-degree polynomial approximation**. On a random holdout of **860 measurements**, the polynomial had **62% lower RMSE** than linear regression.
 
-## Задача
+| Model | Holdout RMSE | Holdout R² |
+| --- | ---: | ---: |
+| Linear regression | 0.01519 | 0.976 |
+| Fourth-degree polynomial | **0.00576** | **0.996** |
 
-ЭЛОУ — первое звено технологической цепи нефтеперерабатывающего завода: установка удаляет соли и воду из нефти перед переработкой, предотвращая коррозию оборудования и повышая качество сырья. Обучение новых специалистов и повышение квалификации инженеров на реальном оборудовании — дорого и рискованно, поэтому цель проекта - построить VR-тренажёр ЭЛОУ на базе UniSim Design для отработки процессов в безопасной виртуальной среде.
+The work received first-degree diplomas at the *New Look at the World* and *Chemistry, Ecology and Urban Studies* conferences. [Code and dataset](https://github.com/stepkhop/Modeling-of-paraffin-deposition-processes)
 
-## Роли в команде
+### Earlier projects
 
-Участвовал в проекте на трёх ролях одновременно:
-- **Менеджер** - планирование работы, ведение документации, постановка и корректировка задач, анализ хода разработки
-- **Unity-разработчик** - настройка проекта под VR (Oculus, HTC Vive), реализация перемещения и взаимодействия в виртуальной среде, сборка окружения ЭЛОУ
-- **3D-специалист / дизайнер** - работа по чертежам установки, моделирование и детализация объектов (включая горизонтальный электродегидратор, ресивер воздуха), наложение текстур, оптимизация моделей под VR, интерфейс и элементы VR-навигации
+- **Aortic valve leaflet tracking.** I used Python to track leaflet motion across frames in echocardiography videos and analyse the resulting time series. The project reached the final of Central University’s technical project competition in 2025.
+- **VR training simulator for a refinery desalting unit.** On a team project for LUKOIL-Permnefteorgsintez, I coordinated development, built the Unity scene from engineering drawings and modeled equipment in Blender. I implemented VR navigation and equipment interactions for Oculus and HTC Vive. The team designed the simulator to link operator actions to process responses in UniSim Design.
 
-## Дорожная карта проекта
+## Tools
 
-1. Изучение технологии, процессов и оборудования ЭЛОУ
-2. 3D-моделирование объектов в Blender, сборка и настройка виртуального окружения в Unity, UI
-3. Первый VR-запуск: оптимизация 3D-моделей, настройка Unity под VR, тестирование
-4. Настройка VR-механик: перемещение, взаимодействие с окружением, логика процессов ЭЛОУ
-5. Интеграция с UniSim Design и настройка технологических процессов
-6. Тестирование, поиск багов, пилотный запуск на аудитории, релиз
-
-## Что сделано
-
-- Изучены чертежи установки, на их основе собрана сцена в Unity с точным расположением оборудования
-- Смоделированы и детализированы ключевые объекты установки (горизонтальный электродегидратор, ресивер воздуха и др.), настроена работа с текстурами
-- Проработана логика взаимодействия UniSim Design и виртуальной сцены: действия пользователя в VR (например, закрытие вентиля) передаются в архитектуру UniSim, симуляция процесса возвращает «реакцию» окружения (изменение давления в трубах и т.п.)
-
-## Стек
-
-Unity, Blender (3D-моделирование), UniSim Design, VR (Oculus, HTC Vive)
-
----
-
-# Пульс ИИ — агент мониторинга ключевых показателей развития ИИ в России
-
-Автоматический Python-агент для сбора, хранения и отчётности по 5 ключевым метрикам развития искусственного интеллекта в России - единый пайплайн вместо разрозненных ручных подсчётов. Разработан в рамках стажировки, связанной со Сколково.
-
-## Метрики мониторинга
-
-| № | Метрика | Что измеряет |
-|---|---|---|
-| М1 | Число топ-публикаций РФ по ИИ | Статьи с российской аффилиацией в топовых ИИ-конференциях и журналах (NeurIPS, ICML, CVPR, ACL, Nature и др.) |
-| М2 | Квалифицированные ИИ-исследователи | Число специалистов, ведущих исследовательскую работу в области ИИ |
-| М3 | ЕГЭ 81+ и олимпиадники | Выпускники с высокими баллами по математике/информатике плюс призёры профильных олимпиад |
-| М4 | Доля исследователей до 39 лет | Возрастная структура исследовательских кадров страны |
-| М5 | Student researchers в ИИ-центрах | Студенты-исследователи в Иннополисе, МФТИ, ИТМО, ВШЭ, Сколтехе |
-
-## Источники данных - трёхуровневая схема
-
-Для каждой метрики метод получения значения фиксируется явно и никогда не выдаётся за то, чем не является:
-
-1. **Реальный API** - где он есть и стабилен (OpenAlex -  основной источник М1, сверка через CVF Open Access и ACL Anthology)
-2. **Парсинг отчёта** по URL - для метрик, у которых нет открытого API, но есть регулярные PDF/HTML/XLSX-отчёты (data.gov.ru, Рособрнадзор/ФИПИ, форма 1-НТ Росстата, ВШЭ)
-3. **Ручной ввод** - фолбэк в `manual_data.yaml`, когда стабильного источника нет или парсинг не сработал (актуально для М2, частично М5)
-
-Метод получения (`api` / `pdf_parse` / `manual`) хранится в базе вместе с каждым значением метрики.
-
-## Архитектура
-
-- **Единый интерфейс адаптера:** `fetch(year) → value, source, method` - одинаковый контракт для всех 5 метрик, независимо от источника
-- **Общая схема БД** (SQLite): `metric_id, year, value, source, method` - один дашборд поверх всех метрик без конвертации форматов
-- **Пайплайн:** адаптер → SQLite → экспорт в CSV / PDF / DOCX одной командой
-- **Дедупликация публикаций** между источниками (OpenAlex + Semantic Scholar и др.) для метрики М1
-- Общая структура репозитория вместо разрозненных папок у каждого стажёра, review через pull request перед слиянием в основную ветку
-
-## Ограничения
-
-- У метрик М2–М5 нет открытого стабильного API - URL отчёта меняется год от года, и это не решается «раз и навсегда»
-- OpenAlex с февраля 2026 требует API-ключ на каждый запрос
-- DBLP блокирует автоматических клиентов через `robots.txt`
-- Эвристика с определением учёной степени по тексту публикации (М2) нуждается в ручной проверке
-
-## Результаты (2026)
-
-| Метрика | Значение |
-|---|---|
-| М1 — публикации | 23 |
-| М2 — исследователи с PhD | 105 |
-| М2 alt — авторы публикаций | 313 |
-| М3 — ЕГЭ 81+ / олимпиады | 47 000 |
-| М4 — исследователи < 39 лет | 46.5% |
-| М5 — студенты в ИИ-центрах | 800 |
-
-Полный сбор всех метрик - `python main.py --only 1` - занимает около 30 секунд и формирует `data/pulse_ai.db`, `metrics_export.csv` и детальный список публикаций с DOI и авторами для ручной сверки.
-
-## Стек
-
-Python, Pandas, SQLite, requests, PyYAML, парсинг PDF/HTML/XLSX-отчётов
-
-🔗 Репозиторий: [skolkovo-pulsAI](https://github.com/stepkhop/skolkovo-pulsAI)
-
----
-
-## Навыки
-
-Python · PyTorch · NumPy · Deep Learning · Zero-Order Optimization · RAG Evaluation · Scientific Computing · Mathematical Modeling · Git
-
-## Контакты
-
-- Telegram: [@kra23z](https://t.me/kra23z)
-- GitHub: [stepkhop](https://github.com/stepkhop)
-- Email: stepan2007p@mail.ru
+| Area | Tools |
+| --- | --- |
+| ML and data | Python, PyTorch, scikit-learn, NumPy, pandas |
+| Search and language models | Qdrant, BGE-M3, Ollama, Gemma, faster-whisper |
+| Scientific computing | C++, Eigen, OpenMP, VTK, ParaView |
+| Data and development | SQL, SQLite, REST APIs, Git, Linux, CMake, pytest |
