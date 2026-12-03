@@ -4,7 +4,7 @@
 
 I build search systems for internal documents and evaluate where retrieval and generation fail. I also write C++ solvers for pulmonary biomechanics. I study Mathematical Modeling at Perm National Research Polytechnic University and expect to graduate in 2029.
 
-[GitHub](https://github.com/stepkhop) · [Telegram](https://t.me/kra23z) · [Email](mailto:stepan2007p@mail.ru)
+[GitHub](https://github.com/stepkhop) · [Telegram](https://t.me/kra23z) · [Email](mailto:stepanharitonov01@gmail.com)
 
 ## Experience
 
